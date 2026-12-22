@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قيّم تجربتك | بازوكا - مدينة بدر</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+    }
+    .card {
+      background: #242424;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      border-top: 5px solid #e31b23;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 204, 0, 0.14);
+      color: #ffcc00;
+      border: 1px solid rgba(255, 204, 0, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 25px; color: #ffcc00; }
+    p { margin: 0 0 22px; color: #d4d4d4; font-size: 15px; }
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      direction: ltr;
+    }
+    .star {
+      font-size: 40px;
+      cursor: pointer;
+      color: #555;
+      transition: transform 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .star.active, .star:hover { color: #ffcc00; transform: scale(1.1); }
+    #feedback-box { display: none; margin-top: 15px; text-align: right; }
+    textarea {
+      width: 100%;
+      height: 95px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px;
+      resize: none;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #e31b23;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #c4161d; }
+    #msg { margin-top: 14px; font-size: 14px; color: #4ade80; display: none; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="badge">فرع مدينة بدر</div>
+    <h1>بازوكا - Bazooka</h1>
+    <p>رأيك يهمنا! قيّم تجربتك معانا في فرع مدينة بدر</p>
+
+    <div class="stars" id="stars">
+      <span class="star" data-value="1">★</span>
+      <span class="star" data-value="2">★</span>
+      <span class="star" data-value="3">★</span>
+      <span class="star" data-value="4">★</span>
+      <span class="star" data-value="5">★</span>
+    </div>
+
+    <div id="feedback-box">
+      <textarea id="note" placeholder="اكتب ملاحظتك عن الأكل أو الخدمة في فرع مدينة بدر..."></textarea>
+      <button onclick="sendFeedback()">إرسال الملاحظة لإدارة الفرع</button>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const BRANCH_NAME = "مدينة بدر";
+    const BRANCH_CODE = "badr";
+
+    // رابط فرع بازوكا مدينة بدر على خرائط جوجل
+    const GOOGLE_REVIEW_LINK = "https://maps.app.goo.gl/d74L97sn9VkufsBPA";
+
+    // ضع رقم واتساب الإدارة بصيغة دولية بدون + مثال: 2010XXXXXXXX
+    const MANAGER_WHATSAPP = "201000000000";
+
+    const params = new URLSearchParams(window.location.search);
+    const activeBranch = params.get("branch") || BRANCH_CODE;
+
+    let selectedRating = 0;
+    const stars = document.querySelectorAll('.star');
+    const feedbackBox = document.getElementById('feedback-box');
+    const msg = document.getElementById('msg');
+
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        selectedRating = parseInt(star.getAttribute('data-value'), 10);
+        stars.forEach(s => {
+          s.classList.toggle('active', parseInt(s.getAttribute('data-value'), 10) <= selectedRating);
+        });
+
+        if (selectedRating >= 4) {
+          feedbackBox.style.display = 'none';
+          msg.style.display = 'block';
+          msg.style.color = '#4ade80';
+          msg.textContent = `شكرًا لتقييمك (${selectedRating}/5) لفرع ${BRANCH_NAME}! جاري تحويلك لصفحة الفرع على جوجل...`;
+          setTimeout(() => {
+            window.location.href = GOOGLE_REVIEW_LINK;
+          }, 1200);
+        } else {
+          msg.style.display = 'none';
+          feedbackBox.style.display = 'block';
+        }
+      });
+    });
+
+    function sendFeedback() {
+      const note = document.getElementById('note').value.trim();
+      if (!note) {
+        msg.style.display = 'block';
+        msg.style.color = '#fbbf24';
+        msg.textContent = 'من فضلك اكتب ملاحظتك أولًا قبل الإرسال.';
+        return;
+      }
+
+      const text = encodeURIComponent(
+        `ملاحظة عميل - بازوكا (${BRANCH_NAME} | ${activeBranch})\nالتقييم: ${selectedRating} من 5\nالملاحظة: ${note}`
+      );
+      const waUrl = `https://wa.me/${MANAGER_WHATSAPP}?text=${text}`;
+
+      feedbackBox.style.display = 'none';
+      msg.style.display = 'block';
+      msg.style.color = '#4ade80';
+      msg.textContent = 'تم تجهيز ملاحظتك لإرسالها إلى واتساب إدارة الفرع...';
+
+      window.open(waUrl, '_blank');
+    }
+  </script>
+
+</body>
+</html>
